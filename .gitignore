@@ -1,0 +1,7 @@
+# raw, unsanitized n8n exports never get committed
+*.raw.json
+raw/
+.env
+.env.*
+.DS_Store
+__pycache__/

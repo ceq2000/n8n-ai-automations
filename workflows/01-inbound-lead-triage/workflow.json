@@ -1,0 +1,973 @@
+{
+  "name": "Inbound Lead: Enrich, Score & Route",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "connections": {
+    "Inbound Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead": {
+      "main": [
+        [
+          {
+            "node": "Is Business Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test With Sample Lead": {
+      "main": [
+        [
+          {
+            "node": "Sample Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Lead": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Business Email?": {
+      "main": [
+        [
+          {
+            "node": "Apollo People Match",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Disqualified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apollo People Match": {
+      "main": [
+        [
+          {
+            "node": "Shape Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Enrichment": {
+      "main": [
+        [
+          {
+            "node": "AI ICP Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ICP Scoring": {
+      "main": [
+        [
+          {
+            "node": "Apply Score & Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI ICP Scoring",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI ICP Scoring",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Score & Tier": {
+      "main": [
+        [
+          {
+            "node": "Route by Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Tier": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Contact in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Lead Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Sales in Slack": {
+      "main": [
+        [
+          {
+            "node": "Upsert Contact in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Contact in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Restore Lead After CRM Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Lead After CRM Sync": {
+      "main": [
+        [
+          {
+            "node": "Log Lead Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Disqualified": {
+      "main": [
+        [
+          {
+            "node": "Log Lead Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "04154082-fcc7-4ce5-a40a-d5884e465813",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        384
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead",
+        "responseMode": "onReceived",
+        "options": {
+          "responseData": "{\"status\":\"received\"}"
+        }
+      }
+    },
+    {
+      "id": "98571265-ff45-432c-8e4f-d87e5c064c4e",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        416
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "n-email",
+              "name": "email",
+              "value": "={{ String($json.body?.email ?? $json.email ?? \"\").trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "n-first",
+              "name": "first_name",
+              "value": "={{ ($json.body?.first_name ?? $json.first_name ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "n-last",
+              "name": "last_name",
+              "value": "={{ ($json.body?.last_name ?? $json.last_name ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "n-company",
+              "name": "company",
+              "value": "={{ ($json.body?.company ?? $json.company ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "n-message",
+              "name": "message",
+              "value": "={{ $json.body?.message ?? $json.message ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "n-source",
+              "name": "source",
+              "value": "={{ $json.body?.source ?? $json.source ?? \"unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "n-domain",
+              "name": "domain",
+              "value": "={{ String($json.body?.email ?? $json.email ?? \"\").trim().toLowerCase().split(\"@\")[1] ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "n-free",
+              "name": "is_free_email",
+              "value": "={{ [\"gmail.com\",\"googlemail.com\",\"yahoo.com\",\"hotmail.com\",\"outlook.com\",\"live.com\",\"msn.com\",\"icloud.com\",\"me.com\",\"aol.com\",\"proton.me\",\"protonmail.com\",\"gmx.com\",\"mail.com\"].includes(String($json.body?.email ?? $json.email ?? \"\").trim().toLowerCase().split(\"@\")[1] ?? \"\") }}",
+              "type": "boolean"
+            },
+            {
+              "id": "n-valid",
+              "name": "is_valid_email",
+              "value": "={{ /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String($json.body?.email ?? $json.email ?? \"\").trim()) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "n-received",
+              "name": "received_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "498b580c-f257-4cd5-a756-49768583cc16",
+      "name": "Test With Sample Lead",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        192
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1ca45513-19ec-4836-a7ca-b9203d0ede17",
+      "name": "Sample Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        192
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"body\": {\n    \"email\": \"maria.lopez@acmecloud.io\",\n    \"first_name\": \"Maria\",\n    \"last_name\": \"Lopez\",\n    \"company\": \"AcmeCloud\",\n    \"website\": \"acmecloud.io\",\n    \"message\": \"We are scaling our SDR team from 6 to 20 reps and need to automate lead routing and enrichment before Q1.\",\n    \"source\": \"website_demo_form\"\n  }\n}"
+      }
+    },
+    {
+      "id": "c6ca8fdf-ad89-402c-ae48-b3ccee0bd2c3",
+      "name": "Is Business Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        416
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.is_valid_email }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "leftValue": "={{ $json.is_free_email }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "fa101d10-b3a4-4479-8fdd-7f203ebf469c",
+      "name": "Apollo People Match",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        272
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apollo.io/api/v1/people/match",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.email, first_name: $json.first_name, last_name: $json.last_name, organization_name: $json.company, domain: $json.domain, reveal_personal_emails: false }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d684a95c-da14-4720-87c7-182ab0ad3e40",
+      "name": "Shape Enrichment",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        272
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e-email",
+              "name": "email",
+              "value": "={{ $(\"Normalize Lead\").item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "e-first",
+              "name": "first_name",
+              "value": "={{ $json.person?.first_name || $(\"Normalize Lead\").item.json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e-last",
+              "name": "last_name",
+              "value": "={{ $json.person?.last_name || $(\"Normalize Lead\").item.json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e-company",
+              "name": "company",
+              "value": "={{ $json.person?.organization?.name || $(\"Normalize Lead\").item.json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "e-domain",
+              "name": "domain",
+              "value": "={{ $json.person?.organization?.primary_domain || $(\"Normalize Lead\").item.json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "e-title",
+              "name": "title",
+              "value": "={{ $json.person?.title ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-seniority",
+              "name": "seniority",
+              "value": "={{ $json.person?.seniority ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-dept",
+              "name": "departments",
+              "value": "={{ ($json.person?.departments ?? []).join(\", \") }}",
+              "type": "string"
+            },
+            {
+              "id": "e-linkedin",
+              "name": "linkedin_url",
+              "value": "={{ $json.person?.linkedin_url ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-country",
+              "name": "country",
+              "value": "={{ $json.person?.country ?? $json.person?.organization?.country ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-industry",
+              "name": "industry",
+              "value": "={{ $json.person?.organization?.industry ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-employees",
+              "name": "employees",
+              "value": "={{ $json.person?.organization?.estimated_num_employees ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "e-revenue",
+              "name": "annual_revenue",
+              "value": "={{ $json.person?.organization?.annual_revenue_printed ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "e-enriched",
+              "name": "enriched",
+              "value": "={{ !!$json.person }}",
+              "type": "boolean"
+            },
+            {
+              "id": "e-message",
+              "name": "message",
+              "value": "={{ $(\"Normalize Lead\").item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "e-source",
+              "name": "source",
+              "value": "={{ $(\"Normalize Lead\").item.json.source }}",
+              "type": "string"
+            },
+            {
+              "id": "e-received",
+              "name": "received_at",
+              "value": "={{ $(\"Normalize Lead\").item.json.received_at }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "89383f42-697c-4dc4-8218-fd55bce44807",
+      "name": "AI ICP Scoring",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1552,
+        272
+      ],
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Score this inbound lead against our ICP.\n\nLead:\n{{ JSON.stringify($json, null, 2) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You are a RevOps lead-scoring analyst. Score inbound leads 0-100 against the Ideal Customer Profile (ICP) below. Be strict and consistent.\n\nICP\n- Company: B2B SaaS or tech-enabled services, 50 to 2,000 employees, North America or Latin America.\n- Persona: owns pipeline or GTM tooling. Sales, Revenue Operations, Marketing or Talent leadership, Manager level up to C-suite.\n- Intent: message mentions a concrete pain (lead routing, enrichment, scaling SDRs, CRM hygiene), a timeline, or a demo request.\n\nRubric (sum = score)\n- company_fit: 0-40 (industry, headcount, geography)\n- persona_fit: 0-40 (seniority and department)\n- intent: 0-20 (specificity and urgency of the message)\n\nIf enrichment is missing (enriched = false), score only on what is known and say so in reasoning.\n\nExamples\n- VP RevOps at a 400-person US SaaS company asking for a demo this quarter -> company_fit 38, persona_fit 38, intent 17, score 93.\n- Marketing coordinator at a 12-person agency, no message -> company_fit 10, persona_fit 8, intent 2, score 20.\n\nReturn: score, the three sub-scores, a 2-4 word persona label, one-sentence reasoning, and a one-sentence next_action for the rep."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cac07d2d-40f3-493e-8bfd-6ab18fc16c54",
+      "name": "Claude Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1568,
+        496
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {
+          "maxTokensToSample": 1024
+        }
+      }
+    },
+    {
+      "id": "d090a291-4b23-492a-9d5b-cd397a8a9e88",
+      "name": "Score Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        496
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"score\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 100 },\n    \"company_fit\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 40 },\n    \"persona_fit\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 40 },\n    \"intent\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 20 },\n    \"persona\": { \"type\": \"string\" },\n    \"reasoning\": { \"type\": \"string\" },\n    \"next_action\": { \"type\": \"string\" }\n  },\n  \"required\": [\"score\", \"company_fit\", \"persona_fit\", \"intent\", \"persona\", \"reasoning\", \"next_action\"]\n}"
+      }
+    },
+    {
+      "id": "c52c0248-cf3d-4f35-a3a9-c6cff407555b",
+      "name": "Apply Score & Tier",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1904,
+        272
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify(Object.assign({}, $(\"Shape Enrichment\").item.json, $json.output, { tier: $json.output.score >= 75 ? \"hot\" : ($json.output.score >= 45 ? \"warm\" : \"cold\"), crm_synced: false })) }}"
+      }
+    },
+    {
+      "id": "10d05353-73b8-4c94-8bbe-9e39d5523598",
+      "name": "Route by Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2032,
+        128
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "hot",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "hot"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "warm",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "warm"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "cold"
+        }
+      }
+    },
+    {
+      "id": "df310b63-a2ac-48cc-bbfb-8e420dff0bdf",
+      "name": "Alert Sales in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2256,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#hot-leads"
+        },
+        "messageType": "text",
+        "text": "=:fire: *Hot inbound lead* ({{ $json.score }}/100)\n*{{ $json.first_name }} {{ $json.last_name }}*, {{ $json.title || \"unknown title\" }} at *{{ $json.company }}* ({{ $json.employees || \"?\" }} employees, {{ $json.industry || \"unknown industry\" }}, {{ $json.country || \"unknown country\" }})\n> {{ $json.message }}\n*Why:* {{ $json.reasoning }}\n*Next step:* {{ $json.next_action }}\n{{ $json.linkedin_url ? \"<\" + $json.linkedin_url + \"|LinkedIn>\" : \"\" }}  |  {{ $json.email }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "ca5a98e6-0c8a-42a4-af1f-52f0f9dca4ea",
+      "name": "Upsert Contact in HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2480,
+        64
+      ],
+      "parameters": {
+        "resource": "contact",
+        "operation": "upsert",
+        "authentication": "appToken",
+        "email": "={{ $(\"Apply Score & Tier\").item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $(\"Apply Score & Tier\").item.json.first_name }}",
+          "lastName": "={{ $(\"Apply Score & Tier\").item.json.last_name }}",
+          "companyName": "={{ $(\"Apply Score & Tier\").item.json.company }}",
+          "jobTitle": "={{ $(\"Apply Score & Tier\").item.json.title }}",
+          "industry": "={{ $(\"Apply Score & Tier\").item.json.industry }}",
+          "linkedinUrl": "={{ $(\"Apply Score & Tier\").item.json.linkedin_url }}",
+          "websiteUrl": "={{ $(\"Apply Score & Tier\").item.json.domain }}",
+          "message": "=AI score {{ $(\"Apply Score & Tier\").item.json.score }}/100 ({{ $(\"Apply Score & Tier\").item.json.tier }}). {{ $(\"Apply Score & Tier\").item.json.reasoning }} Next: {{ $(\"Apply Score & Tier\").item.json.next_action }}"
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fbbd244e-112d-42d7-a8a9-5b40bc5e139e",
+      "name": "Restore Lead After CRM Sync",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2704,
+        64
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify(Object.assign({}, $(\"Apply Score & Tier\").item.json, { crm_synced: !$json.error && !!($json.vid || $json.id) })) }}"
+      }
+    },
+    {
+      "id": "c44ef4d4-16de-4b3a-b208-2463fd8e121d",
+      "name": "Log Lead Outcome",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2928,
+        256
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "inbound_leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "first_name": "={{ $json.first_name }}",
+            "last_name": "={{ $json.last_name }}",
+            "company": "={{ $json.company }}",
+            "domain": "={{ $json.domain }}",
+            "title": "={{ $json.title }}",
+            "seniority": "={{ $json.seniority }}",
+            "industry": "={{ $json.industry }}",
+            "employees": "={{ $json.employees }}",
+            "country": "={{ $json.country }}",
+            "score": "={{ $json.score }}",
+            "tier": "={{ $json.tier }}",
+            "persona": "={{ $json.persona }}",
+            "reasoning": "={{ $json.reasoning }}",
+            "next_action": "={{ $json.next_action }}",
+            "source": "={{ $json.source }}",
+            "crm_synced": "={{ $json.crm_synced }}",
+            "received_at": "={{ $json.received_at }}"
+          },
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employees",
+              "displayName": "employees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "persona",
+              "displayName": "persona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reasoning",
+              "displayName": "reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "next_action",
+              "displayName": "next_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "crm_synced",
+              "displayName": "crm_synced",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bb65d971-8bed-49a2-bf07-c06811cb3cce",
+      "name": "Mark Disqualified",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2704,
+        416
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify(Object.assign({}, $json, { title: \"\", seniority: \"\", industry: \"\", employees: 0, country: \"\", linkedin_url: \"\", score: 0, persona: \"\", tier: \"disqualified\", reasoning: $json.is_valid_email ? \"Personal email domain, skipped enrichment to save Apollo credits.\" : \"Invalid email address.\", next_action: \"Send to nurture sequence.\", crm_synced: false })) }}"
+      }
+    },
+    {
+      "id": "0f0e64fa-c983-419e-9944-41c3ca07d61b",
+      "name": "Sticky Note 435d7cff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        672
+      ],
+      "parameters": {
+        "content": "## Inbound Lead Enrich, Score & Route\nA form POSTs a lead to the webhook. The workflow:\n1. Normalizes the payload and drops personal or invalid emails before spending enrichment credits\n2. Enriches person + company with Apollo\n3. Scores ICP fit 0-100 with Claude using a fixed rubric (company 40, persona 40, intent 20)\n4. Derives the tier from the score in code (hot >= 75, warm >= 45) so routing stays deterministic\n5. Hot: Slack alert + HubSpot upsert. Warm: HubSpot upsert. Cold and disqualified: logged only\n6. Every lead, whatever the outcome, lands in the `inbound_leads` data table\n\nUse **Test With Sample Lead** to run it without a form.",
+        "color": 4,
+        "width": 520,
+        "height": 380
+      }
+    },
+    {
+      "id": "caf1117d-91f0-4c00-a8b6-bcc0b15ea9c9",
+      "name": "Sticky Note c5f4fbe4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        176
+      ],
+      "parameters": {
+        "content": "### Edit the ICP here\nThe ICP and rubric live in the system message of **AI ICP Scoring**. Change headcount, geo, personas and the two few-shot examples to match your market.",
+        "color": 3,
+        "width": 288,
+        "height": 224
+      }
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}
