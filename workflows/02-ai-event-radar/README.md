@@ -7,7 +7,7 @@
 | **Business problem** | A field-marketing or sales team should be at the right events, but finding them means hours of searching every week, half the listings are stale or unconfirmed, and past events clutter the shared list. |
 | **What it automates** | Weekly web research by region and audience, AI extraction and vetting, scoring, de-duplication, pruning of past events, a human approval step, and publishing to a live calendar site. |
 | **Stack** | n8n · Tavily search API · Claude (extraction, vetting, EN/ES copy) · Slack (approval) · GitHub (publish) · static site on Vercel |
-| **Front end** | [EventRadar](https://github.com/ceq2000/eventradar), the calendar this workflow keeps up to date |
+| **Front end** | [EventRadar](https://github.com/ceq2000/eventradar), the calendar this workflow keeps up to date ([live demo](https://eventradar-three.vercel.app/)) |
 | **Time to value** | A few hours of weekly research becomes a two-minute review in Slack. |
 | **File** | [`workflow.json`](./workflow.json), 15 nodes plus 3 notes |
 
