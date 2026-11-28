@@ -10,7 +10,7 @@ Production-ready n8n workflows that put AI to work inside real business processe
 | # | Workflow | Process it automates | AI's job | Integrations |
 |---|---|---|---|---|
 | 01 | [AI Inbound Lead Triage](./workflows/01-inbound-lead-triage/) | Form lead → qualify → enrich → score → route → CRM → log | Scores fit 0-100 against a written rubric and explains why | Apollo, Claude, Slack, HubSpot, Data Tables |
-| 02 | [AI Event Radar](./workflows/02-ai-event-radar/) | Weekly event research → vet → dedupe → Slack approval → publish a live calendar | Extracts and vets events from search results, scores fit 0-100, writes EN/ES copy | Tavily, Claude, Slack, GitHub, [EventRadar](https://github.com/ceq2000/eventradar) |
+| 02 | [AI Event Radar](./workflows/02-ai-event-radar/) | Weekly event research → vet → dedupe → Slack approval → publish a live calendar | Extracts and vets events from search results, scores fit 0-100, writes EN/ES copy | Tavily, Claude, Slack, GitHub, [EventRadar](https://github.com/ceq2000/eventradar) ([live demo](https://eventradar-three.vercel.app/)) |
 | 03 | *coming soon* | | | |
 
 ## How I build automations
