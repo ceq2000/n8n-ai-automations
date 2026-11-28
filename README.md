@@ -10,7 +10,8 @@ Production-ready n8n workflows that put AI to work inside real business processe
 | # | Workflow | Process it automates | AI's job | Integrations |
 |---|---|---|---|---|
 | 01 | [AI Inbound Lead Triage](./workflows/01-inbound-lead-triage/) | Form lead → qualify → enrich → score → route → CRM → log | Scores fit 0-100 against a written rubric and explains why | Apollo, Claude, Slack, HubSpot, Data Tables |
-| 02 | *coming soon* | | | |
+| 02 | [AI Event Radar](./workflows/02-ai-event-radar/) | Weekly event research → vet → dedupe → Slack approval → publish a live calendar | Extracts and vets events from search results, scores fit 0-100, writes EN/ES copy | Tavily, Claude, Slack, GitHub, [EventRadar](https://github.com/ceq2000/eventradar) |
+| 03 | *coming soon* | | | |
 
 ## How I build automations
 
@@ -28,6 +29,10 @@ workflows/
     workflow.json          # import into n8n
     README.md              # problem, diagram, design notes, setup
     sample-payload.json    # test input
+  02-ai-event-radar/
+    workflow.json
+    README.md
+    sample-search-result.json
 scripts/
   sanitize_workflow.py     # strips credentials and ids, blocks secrets
 .github/workflows/
@@ -44,7 +49,7 @@ scripts/
 
 ```bash
 # 1. export from n8n (Download), then sanitize it into a new folder
-python scripts/sanitize_workflow.py ~/Downloads/My_Workflow.json workflows/02-my-workflow/workflow.json
+python scripts/sanitize_workflow.py ~/Downloads/My_Workflow.json workflows/03-my-workflow/workflow.json
 # 2. confirm nothing sensitive is left
 python scripts/sanitize_workflow.py --check workflows/
 # 3. copy the README structure from workflow 01 and add a row to the table above

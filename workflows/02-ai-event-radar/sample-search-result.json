@@ -1,0 +1,15 @@
+{
+  "query": "HR talent recruiting conference OR summit Medellin OR Bogota Colombia December 2026 OR January 2027",
+  "results": [
+    {
+      "title": "Andes People Forum 2026 | Andean Talent Network",
+      "url": "https://example.org/events/andes-people-forum",
+      "content": "Andes People Forum. Wednesday, December 9, 2026, 8:00 a.m. to 1:00 p.m., Aburra Convention Hall, Medellin. A half-day forum for HR directors and talent-acquisition leads on skills-based hiring. Free with registration, limited seats."
+    },
+    {
+      "title": "5 HR events to watch this season",
+      "url": "https://example.com/blog/hr-events",
+      "content": "Roundup post. Mentions an HR Tech Breakfast in Medellin 'in early December' without a confirmed date."
+    }
+  ]
+}
