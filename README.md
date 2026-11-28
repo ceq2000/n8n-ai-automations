@@ -3,7 +3,7 @@
 Production-ready n8n workflows that put AI to work inside real business processes: intake, triage, enrichment, decisions, hand-offs and reporting. Every workflow here is importable, documented, tested and free of credentials.
 
 > **Need something like this for your business?** I design and build AI automations end to end, from mapping the process to running it in production.
-> [Hire me on Upwork](https://www.upwork.com/freelancers/~017a0024bb2f05f1a2) · [ceq2000.github.io](https://ceq2000.github.io/) · [carlos-quinones-site.vercel.app](https://carlos-quinones-site.vercel.app/#approach) · [w3basics.vercel.app](https://w3basics.vercel.app/)
+> [Hire me on Upwork](https://www.upwork.com/freelancers/~017a0024bb2f05f1a2) · [ceq2000.github.io](https://ceq2000.github.io/) · [carlos-quinones-site.vercel.app](https://carlos-quinones-site.vercel.app/#approach) · [GDS (gdservices.io)](https://gdservices.io/)
 
 ## Workflows
 
