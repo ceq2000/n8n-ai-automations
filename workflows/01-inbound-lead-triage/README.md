@@ -10,6 +10,10 @@
 | **Time to value** | Lead to rep notification in under 10 seconds instead of hours. |
 | **File** | [`workflow.json`](./workflow.json), 19 nodes |
 
+[![The workflow in the n8n editor](./media/canvas.png)](./media/demo.mp4)
+
+▶ [Watch the 35-second walkthrough](./media/demo.mp4) (silent, with captions).
+
 ## How it works
 
 ```mermaid
